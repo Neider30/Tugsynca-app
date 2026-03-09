@@ -1,26 +1,134 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  color: #0f172a;
+  font-family: var(--font-geist-sans), "Segoe UI", sans-serif;
+  overflow-x: hidden;
+}
+
+/* Desktop dropdown polish only: keep mobile/native behavior unchanged. */
+@media (min-width: 769px) {
+  select:not([multiple]):not([size]) {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    border-radius: 0.9rem;
+    background-color: #ffffff;
+    background-image: linear-gradient(45deg, transparent 50%, #64748b 50%),
+      linear-gradient(135deg, #64748b 50%, transparent 50%);
+    background-position: calc(100% - 16px) calc(50% - 2px), calc(100% - 10px) calc(50% - 2px);
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    padding-right: 2.2rem;
+    background-clip: padding-box;
+  }
+}
+
+.rbc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rbc-toolbar button {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #334155;
+  font-size: 12px;
+}
+
+.rbc-toolbar button.rbc-active {
+  background: #0f172a;
+  color: #fff;
+}
+
+.rbc-time-content,
+.rbc-month-view,
+.rbc-agenda-view {
+  font-size: 12px;
+}
+
+.rbc-event,
+.rbc-day-slot .rbc-event,
+.rbc-day-slot .rbc-background-event {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.rbc-event-content {
+  height: 100%;
+}
+
+@keyframes login-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes login-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-error-shake {
+  animation: login-shake 0.3s ease-in-out;
+}
+
+.login-fade-in {
+  animation: login-fade-in 0.25s ease-out;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .rbc-toolbar {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .rbc-toolbar button {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+
+  .rbc-time-content,
+  .rbc-month-view,
+  .rbc-agenda-view {
+    font-size: 11px;
+  }
 }

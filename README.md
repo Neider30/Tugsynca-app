@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TugSync - GPC TUGS
 
-## Getting Started
+Aplicacion para programar y monitorear maniobras de remolcadores con roles:
 
-First, run the development server:
+- `admin`
+- `capitan`
+- `oficina`
+- `operario`
+
+## Stack aplicado
+
+- Next.js 16 + React 19.2.4
+- Tailwind CSS 3.4.1
+- Lucide React 0.563.0
+- date-fns 4.1.0 y moment 2.30.1
+- react-big-calendar 1.19.4
+- Firebase 12.8.0 (Auth, Firestore, Storage)
+- i18next 25.8.4 (configuracion base ES/EN)
+- PostCSS + Autoprefixer
+
+## Arquitectura Hexagonal
+
+La estructura principal se encuentra en `src/`:
+
+- `src/domain`: entidades y contratos de repositorio
+- `src/application`: casos de uso
+- `src/infrastructure`: Firebase, repositorios concretos, servicios (Excel/notificaciones)
+- `src/presentation`: componentes y vistas por rol
+- `src/shared`: constantes e i18n
+
+## Flujo funcional
+
+1. Login en `/`
+2. Autenticacion por Firebase
+3. Lectura de rol desde `users/{uid}` en Firestore
+4. Redireccion a `/dashboard` con vista por rol:
+	- Admin: calendario, crear/editar/eliminar maniobras, asignar capitan, exportar Excel
+	- Capitan: maniobras del dia, iniciar/finalizar maniobra
+	- Oficina: calendario completo y estado en tiempo real
+	- Operario: ver maniobras, crear pedidos de materiales y consultar historial
+
+## Variables de entorno
+
+Copia `.env.example` a `.env.local` y completa:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_APP_ID=
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Ejecutar
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Build
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run build
+```

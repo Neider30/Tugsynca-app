@@ -1,0 +1,137 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return isSignedIn() && userDoc().data.role == "admin";
+    }
+
+    function isCaptain() {
+      return isSignedIn() && userDoc().data.role == "capitan";
+    }
+
+    function isOffice() {
+      return isSignedIn()
+        && (userDoc().data.role == "oficina" || userDoc().data.role == "OfficeGPCTugs");
+    }
+
+    function isOperario() {
+      return isSignedIn() && userDoc().data.role == "operario";
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function changedKeysOnly(allowed) {
+      return request.resource.data.diff(resource.data).changedKeys().hasOnly(allowed);
+    }
+
+    function isCaptainOwnManeuver() {
+      return isCaptain() && resource.data.captainUid == request.auth.uid;
+    }
+
+    function isValidCaptainManeuverTransition() {
+      return (resource.data.status == "programada" && request.resource.data.status == "en_curso")
+        || (resource.data.status == "en_curso" && request.resource.data.status == "completada");
+    }
+
+    function isCaptainManeuverUpdateAllowed() {
+      return isCaptainOwnManeuver()
+        && isValidCaptainManeuverTransition()
+        && changedKeysOnly([
+          "status",
+          "startedAt",
+          "actualStart",
+          "finishedAt",
+          "actualEnd",
+          "durationMinutes",
+          "pilotName",
+          "updatedAt"
+        ]);
+    }
+
+    function isCaptainOwnConsolidated() {
+      return isSignedIn() && resource.data.captainUid == request.auth.uid;
+    }
+
+    function isCaptainConsolidatedCreateAllowed() {
+      return isSignedIn()
+        && request.resource.data.captainUid == request.auth.uid
+        && request.resource.data.status == "pending"
+        && request.resource.data.reviewedByUid == null
+        && request.resource.data.reviewedAt == null;
+    }
+
+    function isCaptainConsolidatedUpdateAllowed() {
+      return isCaptainOwnConsolidated()
+        && resource.data.status == "pending"
+        && request.resource.data.status == "pending"
+        && request.resource.data.captainUid == resource.data.captainUid
+        && request.resource.data.month == resource.data.month
+        && changedKeysOnly([
+          "materials",
+          "maneuverIds",
+          "totalManeuvers",
+          "totalHours",
+          "notes",
+          "status",
+          "submittedAt",
+          "updatedAt",
+          "reviewedByUid",
+          "reviewedAt"
+        ]);
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) || isAdmin();
+      allow update: if isOwner(uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /maneuvers/{id} {
+      allow read: if isAdmin()
+        || isOffice()
+        || isOperario()
+        || (isCaptain() && resource.data.captainUid == request.auth.uid);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || isCaptainManeuverUpdateAllowed();
+    }
+
+    match /consolidados/{id} {
+      allow read: if isAdmin() || isCaptainOwnConsolidated();
+      allow create: if isAdmin() || isCaptainConsolidatedCreateAllowed();
+      allow update: if isAdmin() || isCaptainConsolidatedUpdateAllowed();
+      allow delete: if isAdmin();
+    }
+
+    match /materials/{id} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /ships/{id} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /settings/{id} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /notifications/{id} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin() || isOperario();
+      allow update, delete: if isAdmin();
+    }
+  }
+}
