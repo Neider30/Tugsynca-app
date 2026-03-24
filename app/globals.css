@@ -112,8 +112,12 @@ body {
 }
 
 @media (max-width: 768px) {
-  body {
-    padding-bottom: env(safe-area-inset-bottom);
+  html,
+  body,
+  body * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
   .rbc-toolbar {

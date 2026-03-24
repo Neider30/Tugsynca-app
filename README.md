@@ -12,7 +12,7 @@ Aplicacion para programar y monitorear maniobras de remolcadores con roles:
 - Next.js 16 + React 19.2.4
 - Tailwind CSS 3.4.1
 - Lucide React 0.563.0
-- date-fns 4.1.0 y moment 2.30.1
+- date-fns 4.1.0
 - react-big-calendar 1.19.4
 - Firebase 12.8.0 (Auth, Firestore, Storage)
 - i18next 25.8.4 (configuracion base ES/EN)
@@ -41,7 +41,19 @@ La estructura principal se encuentra en `src/`:
 
 ## Variables de entorno
 
-Copia `.env.example` a `.env.local` y completa:
+Separacion recomendada:
+
+- Desarrollo local: `.env.development.local`
+- Produccion local/simulada: `.env.production.local`
+- Fallback simple: `.env.local`
+
+Plantillas versionadas (sin secretos):
+
+- `.env.example`
+- `.env.development.example`
+- `.env.production.example`
+
+Ejemplo de variables publicas para cliente:
 
 ```bash
 NEXT_PUBLIC_FIREBASE_API_KEY=
@@ -51,6 +63,13 @@ NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
 NEXT_PUBLIC_FIREBASE_APP_ID=
 ```
+
+### Politica de secretos
+
+- Nunca subir archivos `.env*` reales al repositorio.
+- Solo subir archivos `*.example` sin valores reales.
+- Las credenciales de Firebase deben gestionarse en el proveedor de despliegue (Vercel, CI/CD, etc.).
+- Si se agrega una variable privada de servidor (sin prefijo `NEXT_PUBLIC_`), documentarla en README pero no exponer su valor.
 
 ## Ejecutar
 

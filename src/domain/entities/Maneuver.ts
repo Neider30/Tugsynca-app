@@ -27,4 +27,5 @@ export interface Maneuver {
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+  groupId?: string; // Maneuvers with same groupId are logically grouped
 }

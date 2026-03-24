@@ -401,7 +401,6 @@ export function CaptainView({ currentUser }: { currentUser: UserProfile }) {
         subtitle={`Capitan: ${currentUser.fullName}`}
         triggerIcon={<Anchor className="h-7 w-7" />}
         showProfileMenu={false}
-        showOperationBadge={false}
         actions={
           <p className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700">
             {currentUser.email}
@@ -582,20 +581,33 @@ export function CaptainView({ currentUser }: { currentUser: UserProfile }) {
                   {items.map((item) => (
                     <div
                       key={item.id}
-                      className="rounded-xl border border-slate-200 p-3"
+                      className="rounded-lg border border-slate-200 p-2 sm:rounded-xl sm:p-3"
                       style={{ borderLeft: `6px solid ${tugColorMap[item.tug]}` }}
                     >
                       <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
-                        <div>
-                          <p className="text-sm font-semibold text-slate-900">{item.vesselName}</p>
-                          <p className="text-xs text-slate-500">
-                            {item.type === "movimiento_barcaza" ? "BARCAZA" : "BUQUE"} | {maneuverTypeLabel[item.type]} | {item.terminal ?? "N/A"} | {format(new Date(item.scheduledAt), "HH:mm")}
-                          </p>
-                          <p className="text-xs text-slate-500">{item.agency} | {item.service}</p>
-                          <p className="text-xs text-slate-500">Piloto: {item.pilotName || "Sin registrar"}</p>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start gap-2">
+                            <div className="min-w-[46px] flex-shrink-0 text-right">
+                              <p className="text-[12px] font-semibold leading-tight text-slate-700">{format(new Date(item.scheduledAt), "HH:mm")}</p>
+                              <p className="text-[10px] leading-tight text-slate-500">
+                                {item.actualEnd || item.finishedAt
+                                  ? format(new Date(item.actualEnd ?? item.finishedAt ?? ""), "HH:mm")
+                                  : "--:--"}
+                              </p>
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-semibold leading-tight text-slate-900">{item.vesselName}</p>
+                              <p className="mt-0.5 text-[11px] leading-tight text-slate-500">
+                                {item.type === "movimiento_barcaza" ? "BARCAZA" : "BUQUE"} | {maneuverTypeLabel[item.type]} | {item.terminal ?? "N/A"}
+                              </p>
+                              <p className="text-[11px] leading-tight text-slate-500">{item.agency} | {item.service}</p>
+                              <p className="text-[11px] leading-tight text-slate-500">Piloto: {item.pilotName || "Sin registrar"}</p>
+                            </div>
+                          </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                           <StatusPill status={item.status} onClick={() => setSelectedDetail(item)} />
                           {item.status === "programada" ? (
                             <button
@@ -603,7 +615,7 @@ export function CaptainView({ currentUser }: { currentUser: UserProfile }) {
                                 setStartingManeuver(item);
                                 setPilotName(item.pilotName ?? "");
                               }}
-                              className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-2.5 py-1.5 text-[11px] font-semibold text-white"
                             >
                               <Play className="h-3.5 w-3.5" />
                               INICIAR
@@ -612,7 +624,7 @@ export function CaptainView({ currentUser }: { currentUser: UserProfile }) {
                           {item.status === "en_curso" ? (
                             <button
                               onClick={() => void finishManeuver(item)}
-                              className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-2.5 py-1.5 text-[11px] font-semibold text-white"
                             >
                               <Square className="h-3.5 w-3.5" />
                               FINALIZAR
@@ -620,7 +632,7 @@ export function CaptainView({ currentUser }: { currentUser: UserProfile }) {
                           ) : null}
                           <button
                             onClick={() => setSelectedDetail(item)}
-                            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             DET

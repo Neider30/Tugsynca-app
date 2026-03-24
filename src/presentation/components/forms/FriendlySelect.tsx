@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 interface FriendlySelectOption {
@@ -14,6 +14,7 @@ interface FriendlySelectProps {
   options: FriendlySelectOption[];
   className?: string;
   menuClassName?: string;
+  useFixedMenu?: boolean;
   inputAriaLabel?: string;
   disabled?: boolean;
 }
@@ -24,11 +25,13 @@ export function FriendlySelect({
   options,
   className,
   menuClassName,
+  useFixedMenu = false,
   inputAriaLabel,
   disabled = false,
 }: FriendlySelectProps) {
   const [isDesktop, setIsDesktop] = useState(false);
   const [open, setOpen] = useState(false);
+  const [fixedMenuStyle, setFixedMenuStyle] = useState<CSSProperties | undefined>(undefined);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -76,6 +79,34 @@ export function FriendlySelect({
     }
   }, [isDesktop]);
 
+  useEffect(() => {
+    if (!open || !isDesktop || !useFixedMenu) {
+      return;
+    }
+
+    function updatePosition() {
+      if (!rootRef.current) {
+        return;
+      }
+
+      const rect = rootRef.current.getBoundingClientRect();
+      setFixedMenuStyle({
+        top: rect.bottom + 6,
+        left: rect.left,
+        minWidth: Math.max(rect.width, 220),
+      });
+    }
+
+    updatePosition();
+
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [isDesktop, open, useFixedMenu]);
+
   const selectedLabel = useMemo(() => {
     return options.find((item) => item.value === value)?.label ?? options[0]?.label ?? "Seleccionar";
   }, [options, value]);
@@ -121,8 +152,11 @@ export function FriendlySelect({
         <div
           className={
             menuClassName ??
-            "absolute left-0 right-0 top-[calc(100%+6px)] z-[120] max-h-64 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1 shadow-[0_12px_24px_rgba(15,23,42,0.18)]"
+            (useFixedMenu
+              ? "fixed z-[220] max-h-64 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1 shadow-[0_12px_24px_rgba(15,23,42,0.18)]"
+              : "absolute left-0 right-0 top-[calc(100%+6px)] z-[120] max-h-64 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1 shadow-[0_12px_24px_rgba(15,23,42,0.18)]")
           }
+          style={useFixedMenu ? fixedMenuStyle : undefined}
         >
           {options.map((item) => {
             const selected = item.value === value;

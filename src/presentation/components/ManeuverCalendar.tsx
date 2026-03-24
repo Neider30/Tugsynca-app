@@ -1,18 +1,22 @@
 "use client";
 
 import { Edit2, Trash2 } from "lucide-react";
-import { Calendar, EventProps, momentLocalizer } from "react-big-calendar";
+import { Calendar, EventProps, dateFnsLocalizer } from "react-big-calendar";
 import type { NavigateAction, View } from "react-big-calendar";
 import type { MouseEvent } from "react";
-import moment from "moment";
-import "moment/locale/es";
-import { format } from "date-fns";
+import { format, parse, startOfWeek, getDay } from "date-fns";
+import { es } from "date-fns/locale";
 import { Maneuver } from "@/src/domain/entities/Maneuver";
 import { tugColorMap } from "@/src/shared/constants";
 import { formatEs } from "@/src/shared/date";
 
-moment.locale("es");
-const localizer = momentLocalizer(moment);
+const localizer = dateFnsLocalizer({
+  format,
+  parse,
+  startOfWeek,
+  getDay,
+  locales: { es },
+});
 
 interface CalendarEvent {
   id: string;

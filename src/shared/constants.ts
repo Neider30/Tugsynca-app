@@ -10,7 +10,7 @@ export const tugColorMap: Record<TugName, string> = {
 export const tugList: TugName[] = ["GPC BARU", "GPC ROSARIO", "GPC TESORO", "DON ANIBAL"];
 
 export const tugHeaderSelectClass =
-  "w-full min-w-[220px] rounded-lg border-2 border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800";
+  "w-full rounded-lg border-2 border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 md:min-w-[220px]";
 
 export const tugInputSelectClass =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800";

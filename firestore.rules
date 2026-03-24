@@ -118,6 +118,21 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /material_requests/{id} {
+      allow read: if isAdmin()
+        || isOffice()
+        || (isSignedIn() && resource.data.requesterUid == request.auth.uid);
+
+      allow create: if (isCaptain() || isOperario())
+        && request.resource.data.requesterUid == request.auth.uid
+        && request.resource.data.status == "PENDIENTE DE T";
+
+      allow update: if isAdmin() || isOffice();
+      allow delete: if isSignedIn()
+        && resource.data.requesterUid == request.auth.uid
+        && resource.data.status == "PENDIENTE DE T";
+    }
+
     match /ships/{id} {
       allow read: if isSignedIn();
       allow create, update, delete: if isAdmin();

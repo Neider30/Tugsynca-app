@@ -42,7 +42,7 @@ export function WeekCalendar({
         navigator.vibrate([10, 20, 10]);
       }
       onLongPressSelect(id);
-    }, 2500);
+    }, 100);
   }
 
   function stopLongPress() {
@@ -94,16 +94,22 @@ export function WeekCalendar({
               {dayManeuvers.map((item) => (
                 <div
                   key={item.id}
-                  className={`cursor-pointer break-words rounded-lg text-white ${
+                  className={`select-none cursor-pointer break-words rounded-lg text-white ${
                     shouldShrink ? "p-1 text-[10px]" : "p-1.5 text-[11px] sm:p-2 sm:text-xs"
                   }`}
-                  style={{ backgroundColor: tugColorMap[item.tug], transition: "transform 0.15s ease-out" }}
+                  style={{
+                    backgroundColor: tugColorMap[item.tug],
+                    transition: "transform 0.15s ease-out",
+                    WebkitUserSelect: "none",
+                    WebkitTouchCallout: "none",
+                  }}
                   onMouseEnter={(event) => {
                     event.currentTarget.style.transform = "scale(1.02)";
                   }}
                   onMouseLeave={(event) => {
                     event.currentTarget.style.transform = "scale(1)";
                   }}
+                  onContextMenu={(event) => event.preventDefault()}
                   onTouchStart={() => startLongPress(item.id)}
                   onTouchEnd={stopLongPress}
                   onTouchCancel={stopLongPress}

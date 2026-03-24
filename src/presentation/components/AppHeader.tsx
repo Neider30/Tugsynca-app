@@ -1,7 +1,6 @@
 "use client";
 
 import { ReactNode } from "react";
-import { CalendarDays } from "lucide-react";
 import { UserProfile } from "@/src/domain/entities/UserProfile";
 import { ProfileMenu } from "./ProfileMenu";
 
@@ -17,7 +16,6 @@ interface AppHeaderProps {
   actions?: ReactNode;
   children?: ReactNode;
   className?: string;
-  showOperationBadge?: boolean;
   showProfileMenu?: boolean;
 }
 
@@ -31,7 +29,6 @@ export function AppHeader({
   actions,
   children,
   className,
-  showOperationBadge = true,
   showProfileMenu,
 }: AppHeaderProps) {
   const currentRole = getRoleConfig(user.role);
@@ -61,13 +58,6 @@ export function AppHeader({
 
         {actions ? <div className="flex items-center gap-3 md:ml-auto">{actions}</div> : null}
       </div>
-
-      {showOperationBadge ? (
-        <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700">
-          <CalendarDays className="h-3.5 w-3.5" />
-          Operacion integrada para BARU, ROSARIO, TESORO y DON ANIBAL
-        </div>
-      ) : null}
 
       {children ? <div className="mt-4">{children}</div> : null}
     </header>
